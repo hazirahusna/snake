@@ -122,10 +122,19 @@
         ctx.fillStyle = '#ef4444';
         ctx.fillRect(food.x * cellSize, food.y * cellSize, cellSize, cellSize);
       }
-      ctx.fillStyle = '#4ade80';
-      for (const segment of snake) {
-        ctx.fillRect(segment.x * cellSize, segment.y * cellSize, cellSize, cellSize);
-      }
+      const inset = 1;
+      snake.forEach((segment, index) => {
+        ctx.fillStyle = index === 0 ? '#86efac' : '#4ade80';
+        ctx.beginPath();
+        ctx.roundRect(
+          segment.x * cellSize + inset,
+          segment.y * cellSize + inset,
+          cellSize - inset * 2,
+          cellSize - inset * 2,
+          5
+        );
+        ctx.fill();
+      });
       if (gameOver) {
         const panelWidth = 320;
         const panelHeight = 140;
