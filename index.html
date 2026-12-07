@@ -35,13 +35,36 @@
     const ctx = canvas.getContext('2d');
     const cellSize = 20;
     const columns = canvas.width / cellSize;
+    const rows = canvas.height / cellSize;
     const centerX = Math.floor(columns / 2);
-    const centerY = Math.floor(canvas.height / cellSize / 2);
+    const centerY = Math.floor(rows / 2);
     const snake = [
       { x: centerX + 1, y: centerY },
       { x: centerX, y: centerY },
       { x: centerX - 1, y: centerY }
     ];
+
+    let direction = { x: 1, y: 0 };
+    let nextDirection = direction;
+    const directions = {
+      arrowup: { x: 0, y: -1 },
+      arrowdown: { x: 0, y: 1 },
+      arrowleft: { x: -1, y: 0 },
+      arrowright: { x: 1, y: 0 },
+      w: { x: 0, y: -1 },
+      s: { x: 0, y: 1 },
+      a: { x: -1, y: 0 },
+      d: { x: 1, y: 0 }
+    };
+
+    document.addEventListener('keydown', (event) => {
+      const key = event.key.toLowerCase();
+      if (!Object.hasOwn(directions, key)) return;
+      event.preventDefault();
+      const requested = directions[key];
+      if (requested.x === -direction.x && requested.y === -direction.y) return;
+      nextDirection = requested;
+    });
 
     function draw() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -52,8 +75,12 @@
     }
 
     function move() {
+      direction = nextDirection;
       const head = snake[0];
-      snake.unshift({ x: (head.x + 1) % columns, y: head.y });
+      snake.unshift({
+        x: (head.x + direction.x + columns) % columns,
+        y: (head.y + direction.y + rows) % rows
+      });
       snake.pop();
       draw();
     }
