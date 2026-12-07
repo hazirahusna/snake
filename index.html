@@ -21,16 +21,39 @@
       margin: 0 0 24px;
     }
 
+    #score {
+      margin: 0 0 16px;
+    }
+
     canvas {
       background: #000;
       border: 1px solid #ccc;
+    }
+
+    #restart {
+      margin-top: 16px;
+      padding: 10px 24px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      background: #333;
+      color: #f2f2f2;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    #restart:hover {
+      background: #444;
     }
   </style>
 </head>
 <body>
   <h1>Snake</h1>
+  <p id="score" aria-live="polite">Score: 0</p>
   <canvas id="game" width="400" height="400" aria-label="Snake game board"></canvas>
+  <button id="restart" type="button" hidden>Restart</button>
   <script>
+    const scoreDisplay = document.getElementById('score');
+    const restartButton = document.getElementById('restart');
     const canvas = document.getElementById('game');
     const ctx = canvas.getContext('2d');
     const cellSize = 20;
@@ -38,11 +61,7 @@
     const rows = canvas.height / cellSize;
     const centerX = Math.floor(columns / 2);
     const centerY = Math.floor(rows / 2);
-    const snake = [
-      { x: centerX + 1, y: centerY },
-      { x: centerX, y: centerY },
-      { x: centerX - 1, y: centerY }
-    ];
+    const snake = [];
 
     function placeFood() {
       const emptyCells = [];
@@ -58,10 +77,12 @@
         : null;
     }
 
-    let food = placeFood();
-    let direction = { x: 1, y: 0 };
-    let nextDirection = direction;
+    let food;
+    let direction;
+    let nextDirection;
     let gameOver = false;
+    let score = 0;
+    let gameLoop;
     const directions = {
       arrowup: { x: 0, y: -1 },
       arrowdown: { x: 0, y: 1 },
@@ -121,11 +142,14 @@
       if (hitsWall || hitsBody) {
         gameOver = true;
         clearInterval(gameLoop);
+        restartButton.hidden = false;
         draw();
         return;
       }
       snake.unshift(newHead);
       if (eating) {
+        score++;
+        scoreDisplay.textContent = `Score: ${score}`;
         food = placeFood();
       } else {
         snake.pop();
@@ -133,8 +157,27 @@
       draw();
     }
 
-    draw();
-    const gameLoop = setInterval(move, 200);
+    function startGame() {
+      clearInterval(gameLoop);
+      snake.length = 0;
+      snake.push(
+        { x: centerX + 1, y: centerY },
+        { x: centerX, y: centerY },
+        { x: centerX - 1, y: centerY }
+      );
+      direction = { x: 1, y: 0 };
+      nextDirection = direction;
+      gameOver = false;
+      score = 0;
+      scoreDisplay.textContent = `Score: ${score}`;
+      restartButton.hidden = true;
+      food = placeFood();
+      draw();
+      gameLoop = setInterval(move, 200);
+    }
+
+    restartButton.addEventListener('click', startGame);
+    startGame();
   </script>
 </body>
 </html>
